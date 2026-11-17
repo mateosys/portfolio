@@ -1,26 +1,28 @@
+@import url("https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:ital,wght@0,300;0,400;0,500;1,400&display=swap");
 @import "tailwindcss";
 @plugin 'phosphor-icons-tailwindcss';
 @plugin "daisyui";
+
+@theme {
+  --font-sans: "IBM Plex Sans", "Hanken Grotesk", "DM Sans", system-ui, sans-serif;
+  --font-mono: "IBM Plex Mono", ui-monospace, monospace;
+}
 
 @layer base {
   html {
     @apply selection:bg-amber-500/50 scroll-smooth;
   }
   h1 {
-    @apply font-bold text-amber-600 text-3xl text-balance tracking-tight;
+    @apply font-light text-amber-600 text-3xl text-balance tracking-tight;
   }
   h2 {
-    @apply font-bold text-3xl text-balance tracking-tight;
+    @apply font-light text-2xl text-balance tracking-tight;
   }
-  h2 {
-    @apply font-bold text-2xl text-balance tracking-tight;
+  h3 {
+    @apply font-normal text-balance;
   }
   p {
     @apply max-w-prose leading-8;
-    font-family: "DM Sans", sans-serif;
-    font-optical-sizing: auto;
-    font-weight: 400;
-    font-style: normal;
   }
 
   a {
@@ -30,7 +32,7 @@
 
 @layer components {
   .interface-text {
-    font-family: "IBM Plex Mono", monospace;
+    font-family: var(--font-mono);
     font-size: 0.875rem;
     font-weight: 500;
     line-height: 1.1;
@@ -38,7 +40,7 @@
     text-transform: uppercase;
   }
   .interface-text-p {
-    font-family: "IBM Plex Mono", monospace;
+    font-family: var(--font-mono);
     font-size: 0.875rem;
     font-weight: 500;
     line-height: 1.1;
@@ -46,7 +48,7 @@
   
   }
   .scramble-text {
-    font-family: "IBM Plex Mono", monospace;
+    font-family: var(--font-mono);
     font-size: 0.875rem;
     font-weight: 400;
     line-height: 1.1;
