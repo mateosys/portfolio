@@ -2,6 +2,7 @@ import "./style.css";
 import { animate, stagger, scroll, easeIn } from "motion"
 import "./components/header.js";
 import "./components/footer.js";
+import { scrambleText } from "./components/scramble.js";
 import { sanityClient } from "./sanity.js";
 const journalQuery = `
   *[_type == "journalEntry" && defined(date)]
@@ -48,63 +49,57 @@ function createArchiveEntry(entry) {
   return article;
 }
 
+// Fills one journal widget. Leave speaker/date out to clear them.
+function fillWidget(widget, { quote, speaker, date } = {}) {
+  const quoteElement = widget.querySelector("[data-journal-quote]");
+  const speakerElement = widget.querySelector("[data-journal-speaker]");
+  const dateElement = widget.querySelector("[data-journal-date]");
+
+  if (quoteElement) {
+    quoteElement.textContent = quote;
+  }
+
+  if (speakerElement) {
+    speakerElement.textContent = speaker ? `— ${speaker}` : "";
+  }
+
+  if (dateElement) {
+    if (date) {
+      dateElement.dateTime = date;
+      dateElement.textContent = formatEntryDate(date);
+    } else {
+      dateElement.textContent = "";
+      dateElement.removeAttribute("datetime");
+    }
+  }
+}
+
 async function loadJournal() {
   const journalWidgets = document.querySelectorAll("[data-journal-entry]");
   const archiveElement = document.querySelector("#archive-list");
 
+  // This page has no journal parts, so there's nothing to load.
   if (!journalWidgets.length && !archiveElement) {
     return;
   }
+
+  // Shows a message in every widget and empties the archive.
+  const showMessage = (quote) => {
+    journalWidgets.forEach((widget) => fillWidget(widget, { quote }));
+    archiveElement?.replaceChildren();
+  };
 
   try {
     const entries = await sanityClient.fetch(journalQuery);
 
     if (!entries.length) {
-      journalWidgets.forEach((widget) => {
-        const quoteElement = widget.querySelector("[data-journal-quote]");
-        const speakerElement = widget.querySelector("[data-journal-speaker]");
-        const dateElement = widget.querySelector("[data-journal-date]");
-
-        if (quoteElement) {
-          quoteElement.textContent = "No journal entries have been inked yet.";
-        }
-
-        if (speakerElement) {
-          speakerElement.textContent = "";
-        }
-
-        if (dateElement) {
-          dateElement.textContent = "";
-          dateElement.removeAttribute("datetime");
-        }
-      });
-
-      archiveElement?.replaceChildren();
+      showMessage("No journal entries have been inked yet.");
       return;
     }
 
     const [latestEntry, ...previousEntries] = entries;
 
-    journalWidgets.forEach((widget) => {
-      const quoteElement = widget.querySelector("[data-journal-quote]");
-      const speakerElement = widget.querySelector("[data-journal-speaker]");
-      const dateElement = widget.querySelector("[data-journal-date]");
-
-      if (quoteElement) {
-        quoteElement.textContent = latestEntry.quote;
-      }
-
-      if (speakerElement) {
-        speakerElement.textContent = latestEntry.speaker
-          ? `— ${latestEntry.speaker}`
-          : "";
-      }
-
-      if (dateElement) {
-        dateElement.dateTime = latestEntry.date;
-        dateElement.textContent = formatEntryDate(latestEntry.date);
-      }
-    });
+    journalWidgets.forEach((widget) => fillWidget(widget, latestEntry));
 
     if (archiveElement) {
       if (!previousEntries.length) {
@@ -118,143 +113,13 @@ async function loadJournal() {
     }
   } catch (error) {
     console.error("Unable to load journal entries:", error);
-
-    journalWidgets.forEach((widget) => {
-      const quoteElement = widget.querySelector("[data-journal-quote]");
-      const speakerElement = widget.querySelector("[data-journal-speaker]");
-      const dateElement = widget.querySelector("[data-journal-date]");
-
-      if (quoteElement) {
-        quoteElement.textContent =
-          "The daily entry could not be loaded. The Stranger is experiencing cognitive fog.";
-      }
-
-      if (speakerElement) {
-        speakerElement.textContent = "";
-      }
-
-      if (dateElement) {
-        dateElement.textContent = "";
-        dateElement.removeAttribute("datetime");
-      }
-
-    });
-
-    archiveElement?.replaceChildren();
+    showMessage(
+      "The daily entry could not be loaded. The Stranger is experiencing cognitive fog."
+    );
   }
 }
 
-const journalExists =
-  document.querySelector("[data-journal-entry]") ||
-  document.querySelector("#archive-list");
-
-if (journalExists) {
-  loadJournal();
-}
-
-// Scramble effects note: the first const will always be unique, and not related to another const or function
-
-const scrambleAnimations = new WeakMap();
-
-const scrambleCharacters =
-  "ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789!<>-_\\/[]{}—=+*^?#";
-
-function randomCharacter() {
-  return scrambleCharacters[
-    Math.floor(Math.random() * scrambleCharacters.length)
-  ];
-}
-
-function scrambleText(element, newText, options = {}) {
-  const output = element.querySelector("[aria-hidden='true']");
-
-  if (!output) {
-    return;
-  }
-
-  // Stop an existing animation on this same element.
-  const previousAnimation = scrambleAnimations.get(element);
-
-  if (previousAnimation) {
-    cancelAnimationFrame(previousAnimation);
-  }
-
-  const {
-    duration = 850,
-    scrambleSpeed = 35,
-    stagger = 0.45,
-  } = options;
-
-  const reducedMotion = window.matchMedia(
-    "(prefers-reduced-motion: reduce)"
-  ).matches;
-
-  element.setAttribute("aria-label", newText);
-
-  if (reducedMotion) {
-    output.textContent = newText;
-    return;
-  }
-
-  const startTime = performance.now();
-  let previousUpdate = 0;
-
-  function animate(currentTime) {
-    const elapsed = currentTime - startTime;
-    const progress = Math.min(elapsed / duration, 1);
-
-    /*
-     * Characters settle from left to right.
-     * Increasing stagger makes the transition more directional.
-     */
-    const settledPosition =
-      progress * (newText.length + newText.length * stagger);
-
-    if (
-      currentTime - previousUpdate >= scrambleSpeed ||
-      progress === 1
-    ) {
-      previousUpdate = currentTime;
-
-      const animatedCharacters = [...newText].map(
-        (character, index) => {
-          if (character === " ") {
-            return " ";
-          }
-
-          if (index < settledPosition) {
-            return character;
-          }
-
-          return randomCharacter();
-        }
-      );
-
-      output.innerHTML = animatedCharacters
-        .map((character, index) => {
-          const isSettled = index < settledPosition;
-
-          if (isSettled || character === " ") {
-            return character;
-          }
-
-          return `<span class="scramble-character">${character}</span>`;
-        })
-        .join("");
-    }
-
-    if (progress < 1) {
-      const animationId = requestAnimationFrame(animate);
-      scrambleAnimations.set(element, animationId);
-    } else {
-      output.textContent = newText;
-      scrambleAnimations.delete(element);
-    }
-  }
-
-  const animationId = requestAnimationFrame(animate);
-  scrambleAnimations.set(element, animationId);
-}
+loadJournal();
 
 document.querySelectorAll("[data-scramble]").forEach((element) => {
   const finalText = element.dataset.scramble;
@@ -266,13 +131,15 @@ document.querySelectorAll("[data-scramble]").forEach((element) => {
 });
 
 // motion scripts
+// Only some pages have the quote, so check it exists first.
 const quoteAnimation = document.getElementById("quoteAnimation")
-const dotAnimation = document.getElementById("dotAnimation")
-animate(quoteAnimation,   {
-  duration: 1,
-  opacity: [0, 1],
-  filter: ["blur(4px)", "blur(0px)"],
-  ease: easeIn,
-})
+if (quoteAnimation) {
+  animate(quoteAnimation, {
+    duration: 1,
+    opacity: [0, 1],
+    filter: ["blur(4px)", "blur(0px)"],
+    ease: easeIn,
+  })
+}
 
 
