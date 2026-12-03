@@ -1,0 +1,124 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Products</title>
+   <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <script type="module" src="/src/main.js"></script>
+    <script type="module" src="/src/components/multimedia.js"></script>
+  </head>
+  <body
+    class="bg-olive-300 dark:bg-olive-950 text-olive-800 dark:text-olive-50 antialiased leading-8"
+  >
+    <!-- <div
+      class="z-0 absolute inset-0 bg-radial from-olive-300 dark:from-olive-950 via-olive-300 dark:via-olive-950 to-olive-950/25 dark:to-olive-700/25"
+    ></div> -->
+    <site-header class="z-20 absolute mx-auto container"></site-header>
+    <main class="z-10 relative px-8 py-16 min-h-svh container">
+         <button
+          type="button"
+          class="group relative flex justify-center items-center border border-olive-600 dark:border-olive-50 hover:rounded-tl-4xl focus-visible:rounded-tl-4xl outline-none focus-visible:ring-2 focus-visible:ring-amber-600 aspect-square overflow-hidden transition-all duration-300 cursor-pointer tile"
+          aria-label="Combuster PS Plugin, Plugin · Photoshop. Open details"
+          data-kind="img"
+          data-src="/images/Combuster.jpg"
+          data-alt="Combuster Displacement Plugin Tool"
+          data-title="Combuster PS Plugin"
+          data-meta="Plugin · Photoshop"
+          data-link="/downloads/studio.mateos.Combuster_PS.ccx"
+          data-link-label="Get the plugin"
+          data-description="A displacement tool for Photoshop v24 and up, choose a map and easily displace any image without having to mess with other windows. 8 Starter Maps and the ability to save custom maps based on layers or images, animate with just a toggle, and if you have an unsplash access key, use their site to access thousands of photos for maps."
+              
+          >
+          <img
+            class="p-4 max-h-full"
+            src="/images/Combuster.jpg"
+            alt="Combuster Displacement Plugin Tool"
+          />
+          <span class="caption" aria-hidden="true">
+            <span
+              class="caption-title scramble-text"
+              data-text="Combuster PS Plugin"
+              ><span aria-hidden="true">Combuster PS Plugin</span></span
+            >
+            <span class="block mt-1 text-olive-300 text-xs normal-case"
+              >Plugin · Photoshop</span
+            >
+          </span>
+        </button>
+      </div>
+    </main>
+    <!-- One shared modal. multimedia.js fills it in from the tile you click. -->
+    <dialog
+      id="piece-modal"
+      aria-labelledby="modal-title"
+      class="bg-olive-300 dark:bg-olive-950 backdrop:bg-olive-950/70 backdrop:backdrop-blur-sm m-auto p-0 border border-olive-600 dark:border-olive-50 rounded-tl-4xl w-[min(64rem,calc(100%-2rem))] max-h-[calc(100svh-2rem)] text-olive-800 dark:text-olive-50"
+    >
+      <div class="gap-8 grid md:grid-cols-[3fr_2fr] p-6 md:p-10">
+        <!-- Left: the spinning piece (or the video) -->
+        <div class="flex justify-center items-center">
+          <div class="spin-stage" data-modal-stage>
+            <div class="spin-card">
+              <div class="spin-face spin-front">
+                <img data-modal-img src="" alt="" />
+              </div>
+              <div class="spin-face spin-back" aria-hidden="true">
+                <span class="text-amber-500 text-xs interface-text"
+                  ></span
+                >
+                <span
+                  class="text-olive-50 text-lg interface-text"
+                  data-modal-back-title
+                ></span>
+                <span class="text-olive-300 text-xs interface-text"
+                  >Tools</span
+                >
+              </div>
+            </div>
+          </div>
+          <video
+            data-modal-video
+            class="hidden border border-olive-600 dark:border-olive-50 w-full"
+            controls
+            loop
+            playsinline
+          ></video>
+        </div>
+
+        <!-- Right: the write-up -->
+        <div class="flex flex-col gap-4 pl-4">
+          <button
+            type="button"
+            data-modal-close
+            class="self-end hover:bg-olive-800 dark:hover:bg-olive-50 px-2 py-1 border border-olive-600 dark:border-olive-50 hover:text-olive-50 dark:hover:text-olive-900 text-xs transition cursor-pointer interface-text"
+          >
+            Close ✕
+          </button>
+          <h2
+            id="modal-title"
+            class="text-amber-600 text-2xl scramble-text"
+            data-modal-title
+          >
+            <span aria-hidden="true"></span>
+          </h2>
+          <p
+            class="text-olive-600 dark:text-olive-300 text-xs interface-text"
+            data-modal-meta
+          ></p>
+          <p class="text-sm" data-modal-description></p>
+          <div data-modal-link-wrap class="hidden">
+            <a
+              data-modal-link
+              href="#"
+              target="_blank"
+              rel="noopener noreferrer"
+              class="inline-block hover:bg-olive-800 dark:hover:bg-olive-50 px-3 py-1 border border-olive-600 dark:border-olive-50 hover:text-olive-50 dark:hover:text-olive-900 text-xs transition interface-text"
+              >Visit ↗</a
+            >
+          </div>
+        </div>
+      </div>
+    </dialog>
+    <site-footer></site-footer>
+  </body>
+</html>

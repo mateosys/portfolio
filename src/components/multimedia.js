@@ -14,6 +14,8 @@ const modalMeta = modal.querySelector("[data-modal-meta]");
 const modalDescription = modal.querySelector("[data-modal-description]");
 const backTitle = modal.querySelector("[data-modal-back-title]");
 const closeButton = modal.querySelector("[data-modal-close]");
+const linkWrap = modal.querySelector("[data-modal-link-wrap]"); // optional, products page only
+const modalLink = modal.querySelector("[data-modal-link]");
 
 // --- Tiles ---
 
@@ -35,6 +37,15 @@ function openModal(piece) {
   modalMeta.textContent = piece.meta;
   modalDescription.textContent = piece.description;
   backTitle.textContent = piece.title;
+
+  // Show a link only when the tile has a data-link
+  if (linkWrap) {
+    linkWrap.classList.toggle("hidden", !piece.link);
+    if (piece.link) {
+      modalLink.href = piece.link;
+      modalLink.textContent = `${piece.linkLabel || "Visit"} ↗`;
+    }
+  }
 
   if (piece.kind === "video") {
     // Videos don't spin. They play bigger, with controls.
